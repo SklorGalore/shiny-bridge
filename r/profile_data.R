@@ -6,8 +6,8 @@ file_arg <- grep("^--file=", initial_args, value = TRUE)
 script_dir <- if (length(file_arg) > 0) dirname(normalizePath(sub("^--file=", "", file_arg[1]))) else getwd()
 source(file.path(script_dir, "_common.R"))
 
-rdash_ensure_libpaths(create = FALSE)
-opts <- rdash_parse_cli_args()
+shiny_bridge_ensure_libpaths(create = FALSE)
+opts <- shiny_bridge_parse_cli_args()
 
 source_spec <- if (!is.null(opts$source)) opts$source else if (length(opts$positional) >= 1L) opts$positional[[1]] else NULL
 if (is.null(source_spec) || !nzchar(source_spec)) {
@@ -54,7 +54,7 @@ load_dataset <- function(spec, table_name = opts$table) {
         df <- as.data.frame(jsonlite::fromJSON(spec, flatten = TRUE))
         return(list(data = df, kind = "json", label = basename(spec), loader_hint = sprintf("as.data.frame(jsonlite::fromJSON(%s, flatten = TRUE))", deparse(normalizePath(spec)))))
       }
-      stop("Reading .json files requires the 'jsonlite' package (`rdash bootstrap`).")
+      stop("Reading .json files requires the 'jsonlite' package (`shiny-bridge bootstrap`).")
     }
     if (ext %in% c("sqlite", "db", "duckdb")) {
       if (requireNamespace("DBI", quietly = TRUE)) {
@@ -358,7 +358,7 @@ profile_obj <- list(
   )
 )
 
-json_text <- rdash_to_json(profile_obj, pretty = TRUE)
+json_text <- shiny_bridge_to_json(profile_obj, pretty = TRUE)
 if (!is.null(out_json) && nzchar(out_json)) {
   dir.create(dirname(out_json), recursive = TRUE, showWarnings = FALSE)
   writeLines(json_text, out_json, useBytes = TRUE)

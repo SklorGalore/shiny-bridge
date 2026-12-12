@@ -1,6 +1,6 @@
-/* r-dash Browser Collaboration HUD Styles */
+/* shiny-bridge Browser Collaboration HUD Styles */
 
-.rdash-hud-root {
+.shiny-bridge-hud-root {
   position: fixed;
   right: 18px;
   bottom: 18px;
@@ -9,7 +9,7 @@
   font-size: 13px;
 }
 
-.rdash-pill {
+.shiny-bridge-pill {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -22,7 +22,7 @@
   backdrop-filter: blur(8px);
 }
 
-.rdash-dot {
+.shiny-bridge-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -30,12 +30,12 @@
   box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
 }
 
-.rdash-pill-label {
+.shiny-bridge-pill-label {
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 
-.rdash-btn {
+.shiny-bridge-btn {
   appearance: none;
   border: 1px solid rgba(148, 163, 184, 0.3);
   background: rgba(30, 41, 59, 0.9);
@@ -48,28 +48,28 @@
   transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
 }
 
-.rdash-btn:hover {
+.shiny-bridge-btn:hover {
   background: rgba(51, 65, 85, 0.95);
   border-color: rgba(148, 163, 184, 0.55);
 }
 
-.rdash-btn.active {
+.shiny-bridge-btn.active {
   background: #2563eb;
   border-color: #60a5fa;
   color: #ffffff;
 }
 
-.rdash-btn-accent {
+.shiny-bridge-btn-accent {
   background: #0d9488;
   border-color: #2dd4bf;
   color: #ffffff;
 }
 
-.rdash-btn-accent:hover {
+.shiny-bridge-btn-accent:hover {
   background: #0f766e;
 }
 
-.rdash-badge {
+.shiny-bridge-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -84,22 +84,22 @@
   margin-left: 4px;
 }
 
-.rdash-badge.hidden {
+.shiny-bridge-badge.hidden {
   display: none;
 }
 
 /* Card Inspect Mode */
-body.rdash-inspect-mode [data-rdash-id] {
+body.shiny-bridge-inspect-mode [data-shiny-bridge-id] {
   cursor: crosshair !important;
   transition: outline 120ms ease, box-shadow 120ms ease;
 }
 
-body.rdash-inspect-mode [data-rdash-id]:hover {
+body.shiny-bridge-inspect-mode [data-shiny-bridge-id]:hover {
   outline: 2px solid #2563eb !important;
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18) !important;
 }
 
-.rdash-card-comment-btn {
+.shiny-bridge-card-comment-btn {
   appearance: none;
   border: 1px solid rgba(100, 116, 139, 0.25);
   background: transparent;
@@ -113,7 +113,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   transition: all 120ms ease;
 }
 
-.rdash-card-comment-btn:hover {
+.shiny-bridge-card-comment-btn:hover {
   opacity: 1;
   background: #eff6ff;
   border-color: #93c5fd;
@@ -121,7 +121,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
 }
 
 /* Drawer & Composer Modal */
-.rdash-panel {
+.shiny-bridge-panel {
   position: fixed;
   right: 18px;
   bottom: 66px;
@@ -139,11 +139,11 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   z-index: 10000;
 }
 
-.rdash-panel.hidden {
+.shiny-bridge-panel.hidden {
   display: none;
 }
 
-.rdash-panel-header {
+.shiny-bridge-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -153,7 +153,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   font-weight: 600;
 }
 
-.rdash-panel-close {
+.shiny-bridge-panel-close {
   border: none;
   background: transparent;
   font-size: 16px;
@@ -161,12 +161,12 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   cursor: pointer;
 }
 
-.rdash-panel-body {
+.shiny-bridge-panel-body {
   padding: 12px 14px;
   overflow-y: auto;
 }
 
-.rdash-meta-chip {
+.shiny-bridge-meta-chip {
   display: inline-block;
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -178,7 +178,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   margin-bottom: 8px;
 }
 
-.rdash-textarea {
+.shiny-bridge-textarea {
   width: 100%;
   min-height: 82px;
   padding: 8px 10px;
@@ -190,13 +190,13 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   box-sizing: border-box;
 }
 
-.rdash-textarea:focus {
+.shiny-bridge-textarea:focus {
   outline: none;
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
-.rdash-actions-row {
+.shiny-bridge-actions-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -204,12 +204,12 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   gap: 8px;
 }
 
-.rdash-hint {
+.shiny-bridge-hint {
   font-size: 11px;
   color: #64748b;
 }
 
-.rdash-submit-btn {
+.shiny-bridge-submit-btn {
   background: #2563eb;
   color: #ffffff;
   border: none;
@@ -220,12 +220,12 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   cursor: pointer;
 }
 
-.rdash-submit-btn:hover {
+.shiny-bridge-submit-btn:hover {
   background: #1d4ed8;
 }
 
 /* Feedback Feed Items */
-.rdash-feed-item {
+.shiny-bridge-feed-item {
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   padding: 8px 10px;
@@ -233,12 +233,12 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   background: #f8fafc;
 }
 
-.rdash-feed-item.resolved {
+.shiny-bridge-feed-item.resolved {
   background: #f0fdf4;
   border-color: #bbf7d0;
 }
 
-.rdash-feed-head {
+.shiny-bridge-feed-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -247,7 +247,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   margin-bottom: 4px;
 }
 
-.rdash-status-tag {
+.shiny-bridge-status-tag {
   font-weight: 700;
   text-transform: uppercase;
   font-size: 10px;
@@ -255,23 +255,23 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   border-radius: 999px;
 }
 
-.rdash-status-tag.pending {
+.shiny-bridge-status-tag.pending {
   background: #fef3c7;
   color: #92400e;
 }
 
-.rdash-status-tag.resolved {
+.shiny-bridge-status-tag.resolved {
   background: #dcfce7;
   color: #166534;
 }
 
-.rdash-feed-msg {
+.shiny-bridge-feed-msg {
   font-size: 12.5px;
   color: #0f172a;
   white-space: pre-wrap;
 }
 
-.rdash-feed-note {
+.shiny-bridge-feed-note {
   margin-top: 5px;
   padding-top: 5px;
   border-top: 1px dashed #cbd5e1;
@@ -280,7 +280,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
 }
 
 /* Error Boundary */
-.rdash-error-boundary {
+.shiny-bridge-error-boundary {
   border: 1px solid #fecaca;
   background: #fef2f2;
   border-radius: 8px;
@@ -288,12 +288,12 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   color: #991b1b;
 }
 
-.rdash-error-title {
+.shiny-bridge-error-title {
   font-weight: 700;
   margin-bottom: 6px;
 }
 
-.rdash-error-trace {
+.shiny-bridge-error-trace {
   font-size: 12px;
   background: #ffffff;
   border: 1px solid #fee2e2;
@@ -304,7 +304,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   overflow-y: auto;
 }
 
-.rdash-flag-error-btn {
+.shiny-bridge-flag-error-btn {
   background: #dc2626;
   color: #ffffff;
   border: none;
@@ -315,7 +315,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   cursor: pointer;
 }
 
-.rdash-toast {
+.shiny-bridge-toast {
   position: fixed;
   right: 18px;
   bottom: 66px;
@@ -332,7 +332,7 @@ body.rdash-inspect-mode [data-rdash-id]:hover {
   pointer-events: none;
 }
 
-.rdash-toast.show {
+.shiny-bridge-toast.show {
   opacity: 1;
   transform: translateY(0);
 }

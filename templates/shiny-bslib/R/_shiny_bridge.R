@@ -1,7 +1,7 @@
-# r-dash Two-Way Shiny <-> Agent Collaboration Bridge
-# Automatically sourced by Shiny from R/_rdash_bridge.R
+# shiny-bridge Two-Way Shiny <-> Agent Collaboration Bridge
+# Automatically sourced by Shiny from R/_shiny_bridge.R
 
-rdash_atomic_write <- function(text, path) {
+shiny_bridge_atomic_write <- function(text, path) {
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   tmp <- paste0(path, ".tmp.", Sys.getpid())
   writeLines(text, tmp, useBytes = TRUE)
@@ -13,22 +13,22 @@ rdash_atomic_write <- function(text, path) {
   invisible(path)
 }
 
-rdash_with_row_keys <- function(df) {
+shiny_bridge_with_row_keys <- function(df) {
   df <- as.data.frame(df)
-  if (!(".rdash_row_id" %in% names(df))) {
-    df$.rdash_row_id <- as.character(seq_len(nrow(df)))
+  if (!(".shiny_bridge_row_id" %in% names(df))) {
+    df$.shiny_bridge_row_id <- as.character(seq_len(nrow(df)))
   }
   df
 }
 
-rdash_card <- function(id, title, ..., source_hint = "R/cards.R", full_screen = TRUE, class = NULL) {
+shiny_bridge_card <- function(id, title, ..., source_hint = "R/cards.R", full_screen = TRUE, class = NULL) {
   header_el <- bslib::card_header(
-    class = "d-flex justify-content-between align-items-center rdash-card-header",
-    htmltools::tags$span(class = "rdash-card-title-text", title),
+    class = "d-flex justify-content-between align-items-center shiny-bridge-card-header",
+    htmltools::tags$span(class = "shiny-bridge-card-title-text", title),
     htmltools::tags$button(
       type = "button",
-      class = "rdash-card-comment-btn",
-      `data-rdash-trigger` = id,
+      class = "shiny-bridge-card-comment-btn",
+      `data-shiny-bridge-trigger` = id,
       title = paste0("Comment on ", title, " for agent"),
       "Comment"
     )
@@ -37,53 +37,53 @@ rdash_card <- function(id, title, ..., source_hint = "R/cards.R", full_screen = 
     header_el,
     ...,
     full_screen = full_screen,
-    class = paste("rdash-target-card", class)
+    class = paste("shiny-bridge-target-card", class)
   )
   htmltools::tagAppendAttributes(
     card_el,
-    `data-rdash-id` = id,
-    `data-rdash-title` = as.character(title),
-    `data-rdash-source` = source_hint
+    `data-shiny-bridge-id` = id,
+    `data-shiny-bridge-title` = as.character(title),
+    `data-shiny-bridge-source` = source_hint
   )
 }
 
-rdash_value_box <- function(id, title, value, ..., source_hint = "R/cards.R") {
+shiny_bridge_value_box <- function(id, title, value, ..., source_hint = "R/cards.R") {
   vb <- bslib::value_box(title = title, value = value, ...)
   htmltools::tagAppendAttributes(
     vb,
-    class = "rdash-target-card",
-    `data-rdash-id` = id,
-    `data-rdash-title` = as.character(title),
-    `data-rdash-source` = source_hint
+    class = "shiny-bridge-target-card",
+    `data-shiny-bridge-id` = id,
+    `data-shiny-bridge-title` = as.character(title),
+    `data-shiny-bridge-source` = source_hint
   )
 }
 
-rdash_bridge_ui <- function() {
+shiny_bridge_ui <- function() {
   htmltools::tagList(
     htmltools::tags$head(
-      htmltools::tags$link(rel = "stylesheet", type = "text/css", href = "rdash-bridge.css"),
-      htmltools::tags$script(src = "rdash-bridge.js")
+      htmltools::tags$link(rel = "stylesheet", type = "text/css", href = "shiny-bridge.css"),
+      htmltools::tags$script(src = "shiny-bridge.js")
     ),
-    htmltools::tags$div(id = "rdash-hud-root", class = "rdash-hud-root")
+    htmltools::tags$div(id = "shiny-bridge-hud-root", class = "shiny-bridge-hud-root")
   )
 }
 
-rdash_error_ui <- function(card_id, err_msg) {
+shiny_bridge_error_ui <- function(card_id, err_msg) {
   htmltools::div(
-    class = "rdash-error-boundary",
-    htmltools::tags$div(class = "rdash-error-title", paste0("Render error in card '", card_id, "'")),
-    htmltools::tags$pre(class = "rdash-error-trace", err_msg),
+    class = "shiny-bridge-error-boundary",
+    htmltools::tags$div(class = "shiny-bridge-error-title", paste0("Render error in card '", card_id, "'")),
+    htmltools::tags$pre(class = "shiny-bridge-error-trace", err_msg),
     htmltools::tags$button(
       type = "button",
-      class = "rdash-flag-error-btn",
-      `data-rdash-error-card` = card_id,
-      `data-rdash-error-msg` = err_msg,
+      class = "shiny-bridge-flag-error-btn",
+      `data-shiny-bridge-error-card` = card_id,
+      `data-shiny-bridge-error-msg` = err_msg,
       "Send Error to Agent"
     )
   )
 }
 
-rdash_safe_plotly <- function(bridge, card_id, expr) {
+shiny_bridge_safe_plotly <- function(bridge, card_id, expr) {
   tryCatch({
     res <- force(expr)
     if (!is.null(bridge)) bridge$clear_error(card_id)
@@ -100,7 +100,7 @@ rdash_safe_plotly <- function(bridge, card_id, expr) {
   })
 }
 
-rdash_safe_reactable <- function(bridge, card_id, expr) {
+shiny_bridge_safe_reactable <- function(bridge, card_id, expr) {
   tryCatch({
     res <- force(expr)
     if (!is.null(bridge)) bridge$clear_error(card_id)
@@ -112,7 +112,7 @@ rdash_safe_reactable <- function(bridge, card_id, expr) {
   })
 }
 
-rdash_safe_ui <- function(bridge, card_id, expr) {
+shiny_bridge_safe_ui <- function(bridge, card_id, expr) {
   tryCatch({
     res <- force(expr)
     if (!is.null(bridge)) bridge$clear_error(card_id)
@@ -120,11 +120,11 @@ rdash_safe_ui <- function(bridge, card_id, expr) {
   }, error = function(e) {
     msg <- conditionMessage(e)
     if (!is.null(bridge)) bridge$record_error(card_id, msg)
-    rdash_error_ui(card_id, msg)
+    shiny_bridge_error_ui(card_id, msg)
   })
 }
 
-rdash_read_feedback_items <- function(feedback_path) {
+shiny_bridge_read_feedback_items <- function(feedback_path) {
   if (!file.exists(feedback_path)) return(list())
   lines <- readLines(feedback_path, warn = FALSE, encoding = "UTF-8")
   lines <- lines[nzchar(trimws(lines))]
@@ -135,9 +135,9 @@ rdash_read_feedback_items <- function(feedback_path) {
   Filter(Negate(is.null), items)
 }
 
-rdash_sanitize_inputs <- function(raw_inputs) {
+shiny_bridge_sanitize_inputs <- function(raw_inputs) {
   if (length(raw_inputs) == 0L) return(list())
-  keep <- !grepl("^(rdash_|\\.clientdata_|plotly_|__reactable__)", names(raw_inputs))
+  keep <- !grepl("^(shiny_bridge_|\\.clientdata_|plotly_|__reactable__)", names(raw_inputs))
   filtered <- raw_inputs[keep]
   # Drop bulky or non-JSON-friendly structures
   clean <- list()
@@ -151,10 +151,10 @@ rdash_sanitize_inputs <- function(raw_inputs) {
   clean
 }
 
-rdash_slice_rows_sample <- function(df, max_rows = 40L) {
+shiny_bridge_slice_rows_sample <- function(df, max_rows = 40L) {
   if (is.null(df) || !is.data.frame(df) || nrow(df) == 0L) return(list())
   sub_df <- utils::head(df, max_rows)
-  drop_cols <- intersect(".rdash_row_id", names(sub_df))
+  drop_cols <- intersect(".shiny_bridge_row_id", names(sub_df))
   if (length(drop_cols) > 0L) {
     sub_df <- sub_df[, setdiff(names(sub_df), drop_cols), drop = FALSE]
   }
@@ -167,18 +167,18 @@ rdash_slice_rows_sample <- function(df, max_rows = 40L) {
   sub_df
 }
 
-rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RDASH_APP_DIR", unset = getwd())) {
-  rdash_dir <- file.path(app_dir, ".rdash")
-  dir.create(rdash_dir, recursive = TRUE, showWarnings = FALSE)
-  state_path <- file.path(rdash_dir, "state.json")
-  feedback_path <- file.path(rdash_dir, "feedback.jsonl")
+shiny_bridge_server <- function(input, output, session, app_dir = Sys.getenv("SHINY_BRIDGE_APP_DIR", unset = getwd())) {
+  bridge_dir <- file.path(app_dir, ".shiny-bridge")
+  dir.create(bridge_dir, recursive = TRUE, showWarnings = FALSE)
+  state_path <- file.path(bridge_dir, "state.json")
+  feedback_path <- file.path(bridge_dir, "feedback.jsonl")
 
   rv <- shiny::reactiveValues(
     selections = list(),
     errors = list(),
     meta = list(
       app_dir = normalizePath(app_dir, mustWork = FALSE),
-      url = Sys.getenv("RDASH_SERVER_URL", unset = "")
+      url = Sys.getenv("SHINY_BRIDGE_SERVER_URL", unset = "")
     ),
     state_tick = 0L
   )
@@ -215,7 +215,7 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
         updated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
         row_count = as.integer(if (row_cnt > 0L) row_cnt else nrow(raw_points)),
         keys = utils::head(as.character(keys), 100L),
-        sample_rows = rdash_slice_rows_sample(selected_df, 40L)
+        sample_rows = shiny_bridge_slice_rows_sample(selected_df, 40L)
       )
     }
     rv$selections <- sels
@@ -223,13 +223,13 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
 
     # Push live selection summary to browser HUD
     total_rows <- sum(vapply(sels, function(s) as.integer(s$row_count %||% 0L), integer(1)))
-    session$sendCustomMessage("rdash_selection_sync", list(
+    session$sendCustomMessage("shiny_bridge_selection_sync", list(
       total_selected = total_rows,
       widgets = lapply(sels, function(s) list(widget_id = s$widget_id, row_count = s$row_count, event_type = s$event_type))
     ))
   }
 
-  register_plotly <- function(widget_id, data_reactive, source_id = widget_id, key_col = ".rdash_row_id") {
+  register_plotly <- function(widget_id, data_reactive, source_id = widget_id, key_col = ".shiny_bridge_row_id") {
     shiny::observeEvent(
       plotly::event_data("plotly_selected", source = source_id, priority = "event"),
       ignoreNULL = FALSE,
@@ -295,7 +295,7 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
     })
   }
 
-  # Debounced live state snapshot writer -> .rdash/state.json
+  # Debounced live state snapshot writer -> .shiny-bridge/state.json
   live_snapshot <- shiny::reactive({
     rv$state_tick
     all_inputs <- shiny::reactiveValuesToList(input)
@@ -304,7 +304,7 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
       session_token = substr(session$token, 1L, 12L),
       app_dir = rv$meta$app_dir,
       url = rv$meta$url,
-      active_inputs = rdash_sanitize_inputs(all_inputs),
+      active_inputs = shiny_bridge_sanitize_inputs(all_inputs),
       selections = rv$selections,
       errors = rv$errors
     )
@@ -313,12 +313,12 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
   shiny::observe({
     snap <- live_snapshot()
     json_str <- jsonlite::toJSON(snap, auto_unbox = TRUE, pretty = TRUE, null = "null", na = "null")
-    rdash_atomic_write(as.character(json_str), state_path)
+    shiny_bridge_atomic_write(as.character(json_str), state_path)
   })
 
   # Receive feedback / card annotations / pinned selections from the browser HUD
-  shiny::observeEvent(input$rdash_submit_feedback, {
-    payload <- input$rdash_submit_feedback
+  shiny::observeEvent(input$shiny_bridge_submit_feedback, {
+    payload <- input$shiny_bridge_submit_feedback
     if (is.null(payload) || !is.list(payload)) return()
 
     fb_id <- sprintf("fb_%d_%04d", as.integer(Sys.time()), sample.int(9999L, 1L))
@@ -334,7 +334,7 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
       card_title = payload$card_title %||% NULL,
       source_hint = payload$source_hint %||% NULL,
       message = as.character(payload$message %||% ""),
-      active_inputs = rdash_sanitize_inputs(all_inputs),
+      active_inputs = shiny_bridge_sanitize_inputs(all_inputs),
       selections = sels
     )
 
@@ -342,14 +342,14 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
     cat(paste0(line, "\n"), file = feedback_path, append = TRUE)
 
     # Notify browser HUD immediately
-    session$sendCustomMessage("rdash_feedback_ack", list(id = fb_id, status = "pending"))
+    session$sendCustomMessage("shiny_bridge_feedback_ack", list(id = fb_id, status = "pending"))
   })
 
   # Allow clearing selections from the HUD
-  shiny::observeEvent(input$rdash_clear_selections, {
+  shiny::observeEvent(input$shiny_bridge_clear_selections, {
     rv$selections <- list()
     rv$state_tick <- shiny::isolate(rv$state_tick) + 1L
-    session$sendCustomMessage("rdash_selection_sync", list(total_selected = 0L, widgets = list()))
+    session$sendCustomMessage("shiny_bridge_selection_sync", list(total_selected = 0L, widgets = list()))
   })
 
   # Poll feedback.jsonl so user sees when the agent marks comments as resolved
@@ -362,7 +362,7 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
       paste(as.numeric(info$mtime), info$size)
     },
     valueFunc = function() {
-      items <- rdash_read_feedback_items(feedback_path)
+      items <- shiny_bridge_read_feedback_items(feedback_path)
       utils::tail(items, 25L)
     }
   )
@@ -370,7 +370,7 @@ rdash_bridge_server <- function(input, output, session, app_dir = Sys.getenv("RD
   shiny::observe({
     items <- feedback_feed()
     pending_count <- sum(vapply(items, function(x) identical(x$status, "pending"), logical(1)))
-    session$sendCustomMessage("rdash_feedback_sync", list(
+    session$sendCustomMessage("shiny_bridge_feedback_sync", list(
       pending_count = as.integer(pending_count),
       items = items
     ))

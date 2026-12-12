@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-// Zero-dependency Stdio MCP Server for r-dash (JSON-RPC 2.0, supports both NDJSON & Content-Length framing)
+// Zero-dependency Stdio MCP Server for shiny-bridge (JSON-RPC 2.0, supports both NDJSON & Content-Length framing)
 import {
   runDoctor,
   profileData,
@@ -12,13 +12,13 @@ import {
   getLiveState,
   listFeedback,
   resolveFeedback
-} from "../lib/rdash-core.mjs";
+} from "../lib/shiny-bridge-core.mjs";
 
-const SERVER_INFO = { name: "r-dash", version: "0.1.0" };
+const SERVER_INFO = { name: "shiny-bridge", version: "0.1.0" };
 
 const TOOLS = [
   {
-    name: "rdash_doctor",
+    name: "shiny_bridge_doctor",
     description:
       "Check local R environment and required Shiny/bslib/plotly/ggplot2/reactable packages. Optionally installs missing core packages into R_LIBS_USER.",
     inputSchema: {
@@ -30,14 +30,14 @@ const TOOLS = [
     }
   },
   {
-    name: "rdash_profile_data",
+    name: "shiny_bridge_profile_data",
     description:
       "Automatically profile a CSV, TSV, RDS, RData, Parquet, SQLite, DuckDB, or built-in R dataset (e.g. 'mtcars') and return schema, quantiles, outliers, correlations, and recommended Shiny/plotly dashboard cards.",
     inputSchema: {
       type: "object",
       properties: {
         source: { type: "string", description: "Path to data file or built-in R dataset name (e.g. 'mtcars' or 'ggplot2::diamonds')" },
-        app_dir: { type: "string", description: "Optional dashboard directory to persist .rdash/profiles/<name>.json" },
+        app_dir: { type: "string", description: "Optional dashboard directory to persist .shiny-bridge/profiles/<name>.json" },
         format: { type: "string", enum: ["md", "json"], description: "Output format (default: md)" },
         table: { type: "string", description: "Optional table/sheet/object name for multi-table sources" }
       },
@@ -45,7 +45,7 @@ const TOOLS = [
     }
   },
   {
-    name: "rdash_init_dashboard",
+    name: "shiny_bridge_init_dashboard",
     description:
       "Scaffold a modular, hot-reloading R Shiny + bslib dashboard wired with the two-way Agent Collaboration Bridge (live state sync, plotly brushing capture, reactable selection, card comment HUD).",
     inputSchema: {
@@ -60,9 +60,9 @@ const TOOLS = [
     }
   },
   {
-    name: "rdash_validate",
+    name: "shiny_bridge_validate",
     description:
-      "Run fast syntax parsing and shinyAppDir startup validation on an r-dash Shiny dashboard before/after editing R code.",
+      "Run fast syntax parsing and shinyAppDir startup validation on an shiny-bridge Shiny dashboard before/after editing R code.",
     inputSchema: {
       type: "object",
       properties: {
@@ -71,7 +71,7 @@ const TOOLS = [
     }
   },
   {
-    name: "rdash_serve",
+    name: "shiny_bridge_serve",
     description:
       "Start, check status of, or stop the live hot-reloading Shiny development server for a dashboard.",
     inputSchema: {
@@ -85,9 +85,9 @@ const TOOLS = [
     }
   },
   {
-    name: "rdash_get_live_state",
+    name: "shiny_bridge_get_live_state",
     description:
-      "Read live browser state from .rdash/state.json: current sidebar filter inputs, brushed plotly points, selected reactable rows, active card render errors, and server logs.",
+      "Read live browser state from .shiny-bridge/state.json: current sidebar filter inputs, brushed plotly points, selected reactable rows, active card render errors, and server logs.",
     inputSchema: {
       type: "object",
       properties: {
@@ -96,7 +96,7 @@ const TOOLS = [
     }
   },
   {
-    name: "rdash_list_feedback",
+    name: "shiny_bridge_list_feedback",
     description:
       "List user feedback items submitted from the browser Agent HUD (card comments, pinned chart/table data selections, and flagged render errors).",
     inputSchema: {
@@ -108,7 +108,7 @@ const TOOLS = [
     }
   },
   {
-    name: "rdash_resolve_feedback",
+    name: "shiny_bridge_resolve_feedback",
     description:
       "Mark one or all browser feedback items as resolved (with an optional resolution note that immediately appears in the user's browser HUD).",
     inputSchema: {
@@ -153,14 +153,14 @@ function textResult(value, isError = false) {
 
 async function handleToolCall(name, args = {}) {
   switch (name) {
-    case "rdash_doctor":
+    case "shiny_bridge_doctor":
       return textResult(
         runDoctor({
           install: Boolean(args.install_missing),
           optional: Boolean(args.include_optional)
         })
       );
-    case "rdash_profile_data": {
+    case "shiny_bridge_profile_data": {
       const fmt = args.format || "md";
       const res = profileData({
         source: args.source,
@@ -170,7 +170,7 @@ async function handleToolCall(name, args = {}) {
       });
       return textResult(fmt === "json" ? res.profile : res.markdown);
     }
-    case "rdash_init_dashboard":
+    case "shiny_bridge_init_dashboard":
       return textResult(
         initDashboard({
           appDir: args.app_dir,
@@ -179,9 +179,9 @@ async function handleToolCall(name, args = {}) {
           force: Boolean(args.force)
         })
       );
-    case "rdash_validate":
+    case "shiny_bridge_validate":
       return textResult(validateDashboard({ appDir: args.app_dir || process.cwd() }));
-    case "rdash_serve": {
+    case "shiny_bridge_serve": {
       const appDir = args.app_dir || process.cwd();
       if (args.action === "start") {
         return textResult(await serveDashboard({ appDir, port: args.port || 4321, bg: true }));
@@ -191,11 +191,11 @@ async function handleToolCall(name, args = {}) {
       }
       return textResult(getServerStatus({ appDir }));
     }
-    case "rdash_get_live_state":
+    case "shiny_bridge_get_live_state":
       return textResult(getLiveState({ appDir: args.app_dir || process.cwd() }));
-    case "rdash_list_feedback":
+    case "shiny_bridge_list_feedback":
       return textResult(listFeedback({ appDir: args.app_dir || process.cwd(), status: args.status || "pending" }));
-    case "rdash_resolve_feedback":
+    case "shiny_bridge_resolve_feedback":
       return textResult(
         resolveFeedback({
           appDir: args.app_dir || process.cwd(),
@@ -256,13 +256,13 @@ async function handleRequest(msg) {
       sendResult(id, {
         resources: [
           {
-            uri: "rdash://state",
+            uri: "shiny-bridge://state",
             name: "Live Dashboard State",
             description: "Current Shiny inputs, brushed chart selections, table selections, and render errors",
             mimeType: "application/json"
           },
           {
-            uri: "rdash://feedback",
+            uri: "shiny-bridge://feedback",
             name: "Pending Browser Feedback",
             description: "User card comments and pinned data selections from the dashboard HUD",
             mimeType: "application/json"
@@ -274,7 +274,7 @@ async function handleRequest(msg) {
 
     if (method === "resources/read") {
       const uri = params && params.uri;
-      if (uri === "rdash://state") {
+      if (uri === "shiny-bridge://state") {
         sendResult(id, {
           contents: [
             {
@@ -286,7 +286,7 @@ async function handleRequest(msg) {
         });
         return;
       }
-      if (uri === "rdash://feedback") {
+      if (uri === "shiny-bridge://feedback") {
         sendResult(id, {
           contents: [
             {

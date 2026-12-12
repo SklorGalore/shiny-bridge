@@ -3,7 +3,7 @@
 build_kpi_row <- function() {
   bslib::layout_columns(
     col_widths = c(4, 4, 4),
-    rdash_value_box(
+    shiny_bridge_value_box(
       id = "kpi_rows",
       title = "Filtered Records",
       value = shiny::textOutput("kpi_row_count", inline = TRUE),
@@ -11,7 +11,7 @@ build_kpi_row <- function() {
       theme = "primary",
       source_hint = "R/cards.R"
     ),
-    rdash_value_box(
+    shiny_bridge_value_box(
       id = "kpi_primary_avg",
       title = shiny::textOutput("kpi_primary_label", inline = TRUE),
       value = shiny::textOutput("kpi_primary_value", inline = TRUE),
@@ -19,7 +19,7 @@ build_kpi_row <- function() {
       theme = "teal",
       source_hint = "R/cards.R"
     ),
-    rdash_value_box(
+    shiny_bridge_value_box(
       id = "kpi_selected",
       title = "Selected in Charts/Table",
       value = shiny::textOutput("kpi_selected_count", inline = TRUE),
@@ -33,13 +33,13 @@ build_kpi_row <- function() {
 build_chart_row <- function() {
   bslib::layout_columns(
     col_widths = c(7, 5),
-    rdash_card(
+    shiny_bridge_card(
       id = "primary_scatter",
       title = "Interactive Relationship Explorer (Box/Lasso Select Enabled)",
       source_hint = "R/cards.R",
       plotly::plotlyOutput("scatter_plot", height = "380px")
     ),
-    rdash_card(
+    shiny_bridge_card(
       id = "category_breakdown",
       title = "Group Breakdown",
       source_hint = "R/cards.R",
@@ -49,7 +49,7 @@ build_chart_row <- function() {
 }
 
 build_detail_table_card <- function() {
-  rdash_card(
+  shiny_bridge_card(
     id = "detail_table",
     title = "Interactive Record Inspector (Click Rows to Select for Agent)",
     source_hint = "R/cards.R",
@@ -68,7 +68,7 @@ render_scatter_chart <- function(df, x_col, y_col, color_col = NULL) {
     color = if (!is.null(color_col) && nzchar(color_col) && color_col %in% names(df)) {
       stats::as.formula(paste0("~as.factor(`", color_col, "`)"))
     } else NULL,
-    key = ~.rdash_row_id,
+    key = ~.shiny_bridge_row_id,
     source = "scatter_plot",
     type = "scatter",
     mode = "markers",

@@ -1,13 +1,13 @@
 #!/usr/bin/env Rscript
 
-# Static Parse + Startup Smoke Validator for r-dash Shiny apps
+# Static Parse + Startup Smoke Validator for shiny-bridge Shiny apps
 initial_args <- commandArgs(trailingOnly = FALSE)
 file_arg <- grep("^--file=", initial_args, value = TRUE)
 script_dir <- if (length(file_arg) > 0) dirname(normalizePath(sub("^--file=", "", file_arg[1]))) else getwd()
 source(file.path(script_dir, "_common.R"))
 
-rdash_ensure_libpaths(create = FALSE)
-opts <- rdash_parse_cli_args()
+shiny_bridge_ensure_libpaths(create = FALSE)
+opts <- shiny_bridge_parse_cli_args()
 
 app_dir <- if (!is.null(opts$dir)) opts$dir else if (length(opts$positional) >= 1L) opts$positional[[1]] else getwd()
 as_json <- isTRUE(opts$json) || identical(opts$json, "true")
@@ -88,7 +88,7 @@ result <- list(
 )
 
 if (as_json) {
-  cat(rdash_to_json(result, pretty = TRUE), "\n")
+  cat(shiny_bridge_to_json(result, pretty = TRUE), "\n")
 } else {
   if (valid) {
     cat(sprintf("[OK] Validated %d R file(s) in %s%s\n",

@@ -7,8 +7,8 @@ library(jsonlite)
 
 # Load initial schema for dynamic sidebar defaults
 RAW_DATA <- load_raw_data()
-SCHEMA <- rdash_infer_columns(RAW_DATA)
-APP_TITLE <- "__RDASH_APP_TITLE__"
+SCHEMA <- shiny_bridge_infer_columns(RAW_DATA)
+APP_TITLE <- "__SHINY_BRIDGE_APP_TITLE__"
 
 ui <- bslib::page_sidebar(
   title = APP_TITLE,
@@ -56,14 +56,14 @@ ui <- bslib::page_sidebar(
       "Tip: Brush points on the scatter chart or click rows in the table, then use the Agent Bridge (bottom-right) or press Alt+A to annotate any card."
     )
   ),
-  rdash_bridge_ui(),
+  shiny_bridge_ui(),
   build_kpi_row(),
   build_chart_row(),
   build_detail_table_card()
 )
 
 server <- function(input, output, session) {
-  bridge <- rdash_bridge_server(input, output, session)
+  bridge <- shiny_bridge_server(input, output, session)
 
   filtered_data <- shiny::reactive({
     df <- RAW_DATA
@@ -108,7 +108,7 @@ server <- function(input, output, session) {
 
   # Interactive Plotly visuals wrapped in safe error boundaries
   output$scatter_plot <- plotly::renderPlotly({
-    rdash_safe_plotly(bridge, "primary_scatter", {
+    shiny_bridge_safe_plotly(bridge, "primary_scatter", {
       render_scatter_chart(
         filtered_data(),
         x_col = input$x_metric %||% SCHEMA$primary_metric,
@@ -119,7 +119,7 @@ server <- function(input, output, session) {
   })
 
   output$breakdown_plot <- plotly::renderPlotly({
-    rdash_safe_plotly(bridge, "category_breakdown", {
+    shiny_bridge_safe_plotly(bridge, "category_breakdown", {
       render_breakdown_chart(
         filtered_data(),
         metric_col = input$y_metric %||% SCHEMA$primary_metric,
@@ -130,9 +130,9 @@ server <- function(input, output, session) {
 
   # Interactive Reactable detail inspector
   output$detail_table_widget <- reactable::renderReactable({
-    rdash_safe_reactable(bridge, "detail_table", {
+    shiny_bridge_safe_reactable(bridge, "detail_table", {
       df <- filtered_data()
-      show_df <- df[, setdiff(names(df), ".rdash_row_id"), drop = FALSE]
+      show_df <- df[, setdiff(names(df), ".shiny_bridge_row_id"), drop = FALSE]
       reactable::reactable(
         show_df,
         searchable = TRUE,

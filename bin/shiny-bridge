@@ -16,7 +16,7 @@ import {
   resolveFeedback,
   clearFeedback,
   installIntegrations
-} from "../lib/rdash-core.mjs";
+} from "../lib/shiny-bridge-core.mjs";
 
 function parseArgs(argv) {
   const positional = [];
@@ -45,23 +45,23 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`r-dash — Interactive R Shiny + bslib Dashboard Toolkit for Human + Agent Collaboration
+  console.log(`shiny-bridge — Interactive R Shiny + bslib Dashboard Toolkit for Human + Agent Collaboration
 
 Usage:
-  rdash doctor [--json]                                  Check R installation & dashboard packages
-  rdash bootstrap [--optional] [--json]                  Install required R packages into R_LIBS_USER
-  rdash profile <source> [--dir <app>] [--format md|json] Profile CSV/TSV/RDS/Parquet/SQLite/R dataset
-  rdash init <dir> [--title <t>] [--data <src>] [--force] Scaffold a hot-reloading Shiny + bslib dashboard
-  rdash validate [dir] [--json]                          Syntax & shinyAppDir dry-load validation
-  rdash serve [dir] [--port 4321] [--bg] [--open]        Start live hot-reloading Shiny server
-  rdash status [dir] [--json]                            Check running server status & URL
-  rdash stop [dir] [--json]                              Stop background Shiny server
-  rdash state [dir] [--json]                             Read live browser filters, brushed points & errors
-  rdash feedback list [dir] [--status pending|all]       List user UI annotations & pinned selections
-  rdash feedback resolve [dir] (--id <id> | --all) [--note <msg>]
-  rdash feedback clear [dir]                             Clear feedback queue
-  rdash install [--target all|antigravity|claude|cursor|codex|bin] [--dry-run]
-  rdash mcp                                              Start Stdio MCP server (for MCP hosts)
+  shiny-bridge doctor [--json]                                  Check R installation & dashboard packages
+  shiny-bridge bootstrap [--optional] [--json]                  Install required R packages into R_LIBS_USER
+  shiny-bridge profile <source> [--dir <app>] [--format md|json] Profile CSV/TSV/RDS/Parquet/SQLite/R dataset
+  shiny-bridge init <dir> [--title <t>] [--data <src>] [--force] Scaffold a hot-reloading Shiny + bslib dashboard
+  shiny-bridge validate [dir] [--json]                          Syntax & shinyAppDir dry-load validation
+  shiny-bridge serve [dir] [--port 4321] [--bg] [--open]        Start live hot-reloading Shiny server
+  shiny-bridge status [dir] [--json]                            Check running server status & URL
+  shiny-bridge stop [dir] [--json]                              Stop background Shiny server
+  shiny-bridge state [dir] [--json]                             Read live browser filters, brushed points & errors
+  shiny-bridge feedback list [dir] [--status pending|all]       List user UI annotations & pinned selections
+  shiny-bridge feedback resolve [dir] (--id <id> | --all) [--note <msg>]
+  shiny-bridge feedback clear [dir]                             Clear feedback queue
+  shiny-bridge install [--target all|antigravity|claude|cursor|codex|bin] [--dry-run]
+  shiny-bridge mcp                                              Start Stdio MCP server (for MCP hosts)
 `);
 }
 
@@ -97,7 +97,7 @@ async function main() {
           console.log(`Status    : ${report.ready ? "READY" : "MISSING CORE PACKAGES"}`);
           if (report.missing_core.length > 0) {
             console.log(`Missing   : ${report.missing_core.join(", ")}`);
-            console.log("Run `rdash bootstrap` to install them into your user R library.");
+            console.log("Run `shiny-bridge bootstrap` to install them into your user R library.");
           }
         }
         process.exit(report.ready ? 0 : 0);
@@ -146,13 +146,13 @@ async function main() {
         if (asJson) {
           out(res, true);
         } else {
-          console.log(`Initialized r-dash dashboard at: ${res.app_dir}`);
+          console.log(`Initialized shiny-bridge dashboard at: ${res.app_dir}`);
           console.log(`Title : ${res.title}`);
           console.log(`Data  : ${res.data_source}`);
           if (res.profile_saved_to) {
             console.log(`Profile saved to: ${res.profile_saved_to}`);
           }
-          console.log(`\nNext steps:\n  rdash validate "${res.app_dir}"\n  rdash serve "${res.app_dir}" --bg`);
+          console.log(`\nNext steps:\n  shiny-bridge validate "${res.app_dir}"\n  shiny-bridge serve "${res.app_dir}" --bg`);
         }
         break;
       }
@@ -185,10 +185,10 @@ async function main() {
           if (asJson) {
             out(res, true);
           } else if (res.running && (res.ready || res.already_running)) {
-            console.log(`[r-dash] Running at ${res.url} (PID ${res.pid}, autoreload active)`);
+            console.log(`[shiny-bridge] Running at ${res.url} (PID ${res.pid}, autoreload active)`);
             console.log(`Logs: ${res.log_path}`);
           } else {
-            console.error(`[r-dash] Server failed to become ready at ${res.url}.`);
+            console.error(`[shiny-bridge] Server failed to become ready at ${res.url}.`);
             if (res.log_tail) console.error(res.log_tail);
             process.exit(1);
           }
@@ -261,7 +261,7 @@ async function main() {
       }
 
       case "mcp": {
-        const serverPath = path.join(getRepoRoot(), "mcp", "rdash-mcp-server.mjs");
+        const serverPath = path.join(getRepoRoot(), "mcp", "shiny-bridge-mcp-server.mjs");
         const child = spawn(process.execPath, [serverPath], { stdio: "inherit" });
         child.on("exit", (code) => process.exit(code ?? 0));
         break;

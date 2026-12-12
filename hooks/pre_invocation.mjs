@@ -18,11 +18,11 @@ function readStdin() {
   });
 }
 
-function findRdashDirs(roots) {
+function findBridgeDirs(roots) {
   const found = new Set();
   for (const root of roots) {
     if (!root || !fs.existsSync(root)) continue;
-    const direct = path.join(root, ".rdash");
+    const direct = path.join(root, ".shiny-bridge");
     if (fs.existsSync(direct) && fs.statSync(direct).isDirectory()) {
       found.add(path.resolve(root));
     }
@@ -30,8 +30,8 @@ function findRdashDirs(roots) {
       const entries = fs.readdirSync(root, { withFileTypes: true });
       for (const ent of entries) {
         if (!ent.isDirectory() || ent.name.startsWith(".") || ent.name === "node_modules") continue;
-        const childRdash = path.join(root, ent.name, ".rdash");
-        if (fs.existsSync(childRdash) && fs.statSync(childRdash).isDirectory()) {
+        const childBridge = path.join(root, ent.name, ".shiny-bridge");
+        if (fs.existsSync(childBridge) && fs.statSync(childBridge).isDirectory()) {
           found.add(path.resolve(root, ent.name));
         }
       }
@@ -52,7 +52,7 @@ function loadJsonSafe(filePath, fallback = null) {
 }
 
 function loadPendingFeedback(appDir) {
-  const fbPath = path.join(appDir, ".rdash", "feedback.jsonl");
+  const fbPath = path.join(appDir, ".shiny-bridge", "feedback.jsonl");
   if (!fs.existsSync(fbPath)) return [];
   const lines = fs.readFileSync(fbPath, "utf8").split(/\r?\n/).filter((l) => l.trim().length > 0);
   const pending = [];
@@ -71,9 +71,9 @@ function loadPendingFeedback(appDir) {
 
 function getHookStatePath(payload) {
   if (payload.artifactDirectoryPath) {
-    return path.join(payload.artifactDirectoryPath, "scratch", ".rdash_hook_state.json");
+    return path.join(payload.artifactDirectoryPath, "scratch", ".shiny_bridge_hook_state.json");
   }
-  return path.join(os.tmpdir(), "rdash_hook_state.json");
+  return path.join(os.tmpdir(), "shiny_bridge_hook_state.json");
 }
 
 async function main() {
@@ -103,7 +103,7 @@ async function main() {
     for (const wp of payload.workspacePaths) candidateRoots.push(wp);
   }
 
-  const dashDirs = findRdashDirs(candidateRoots);
+  const dashDirs = findBridgeDirs(candidateRoots);
   if (dashDirs.length === 0) {
     process.stdout.write("{}\n");
     return;
@@ -139,7 +139,7 @@ async function main() {
       for (const f of newFeedback) nextSeen.feedbackIds.add(f.id);
     }
 
-    const liveState = loadJsonSafe(path.join(appDir, ".rdash", "state.json"), null);
+    const liveState = loadJsonSafe(path.join(appDir, ".shiny-bridge", "state.json"), null);
     if (liveState && typeof liveState === "object") {
       // Check new card runtime errors
       const errs = liveState.errors && typeof liveState.errors === "object" ? Object.values(liveState.errors) : [];
@@ -194,8 +194,8 @@ async function main() {
       {
         systemMessage: {
           systemMessage:
-            `[r-dash live bridge] ${notices.join(" ")} ` +
-            `Use rdash_list_feedback / rdash_get_live_state (or \`rdash feedback list\` / \`rdash state\`) to inspect full selected rows & filters, and resolve items once addressed.`
+            `[shiny-bridge] ${notices.join(" ")} ` +
+            `Use shiny_bridge_list_feedback / shiny_bridge_get_live_state (or \`shiny-bridge feedback list\` / \`shiny-bridge state\`) to inspect full selected rows & filters, and resolve items once addressed.`
         }
       }
     ],

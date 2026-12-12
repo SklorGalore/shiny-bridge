@@ -1,7 +1,7 @@
 .DS_Store
 demo-dash/
 *.log
-.rdash/server.json
-.rdash/server.log
-.rdash/state.json
-.rdash/*.tmp.*
+.shiny-bridge/server.json
+.shiny-bridge/server.log
+.shiny-bridge/state.json
+.shiny-bridge/*.tmp.*

@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "r-dash": {
+    "shiny-bridge": {
       "command": "sh",
       "args": [
         "-c",
-        "exec node \"${PLUGIN_ROOT:-.}/mcp/rdash-mcp-server.mjs\""
+        "exec node \"${PLUGIN_ROOT:-.}/mcp/shiny-bridge-mcp-server.mjs\""
       ]
     }
   }

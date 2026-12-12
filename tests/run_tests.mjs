@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, "..");
-const CLI_PATH = path.join(REPO_ROOT, "bin", "rdash");
-const MCP_PATH = path.join(REPO_ROOT, "mcp", "rdash-mcp-server.mjs");
+const CLI_PATH = path.join(REPO_ROOT, "bin", "shiny-bridge");
+const MCP_PATH = path.join(REPO_ROOT, "mcp", "shiny-bridge-mcp-server.mjs");
 const HOOK_PATH = path.join(REPO_ROOT, "hooks", "pre_invocation.mjs");
 
 let passed = 0;
@@ -116,8 +116,8 @@ function runHook(stdinObj) {
 }
 
 async function main() {
-  console.log("Running r-dash automated verification suite...\n");
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "rdash-test-"));
+  console.log("Running shiny-bridge automated verification suite...\n");
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "shiny-bridge-test-"));
   let doctorReport = null;
 
   try {
@@ -179,10 +179,10 @@ async function main() {
       const info = JSON.parse(res.stdout);
       assert.equal(info.title, "Motor Trend Test");
       assert.ok(fs.existsSync(path.join(dashDir, "app.R")));
-      assert.ok(fs.existsSync(path.join(dashDir, "R", "_rdash_bridge.R")));
+      assert.ok(fs.existsSync(path.join(dashDir, "R", "_shiny_bridge.R")));
       assert.ok(fs.existsSync(path.join(dashDir, "R", "data.R")));
       assert.ok(fs.existsSync(path.join(dashDir, "R", "cards.R")));
-      assert.ok(fs.existsSync(path.join(dashDir, "www", "rdash-bridge.js")));
+      assert.ok(fs.existsSync(path.join(dashDir, "www", "shiny-bridge.js")));
       assert.ok(fs.existsSync(info.profile_saved_to));
     });
 
@@ -209,9 +209,9 @@ async function main() {
 
     // 4. Feedback Queue & State Lifecycle
     await test("Feedback queue & state CLI lifecycle (list, state, resolve)", async () => {
-      const rdashDir = path.join(dashDir, ".rdash");
+      const bridgeDir = path.join(dashDir, ".shiny-bridge");
       fs.writeFileSync(
-        path.join(rdashDir, "state.json"),
+        path.join(bridgeDir, "state.json"),
         JSON.stringify(
           {
             updated_at: "2026-12-11T20:40:00Z",
@@ -233,7 +233,7 @@ async function main() {
         )
       );
       fs.writeFileSync(
-        path.join(rdashDir, "feedback.jsonl"),
+        path.join(bridgeDir, "feedback.jsonl"),
         JSON.stringify({
           id: "fb_test_001",
           timestamp: "2026-12-11T20:40:01Z",
@@ -278,7 +278,7 @@ async function main() {
     await test("MCP server responds to initialize, tools/list, tools/call (NDJSON framing)", async () => {
       // Seed a pending feedback item for MCP tool verification
       fs.appendFileSync(
-        path.join(dashDir, ".rdash", "feedback.jsonl"),
+        path.join(dashDir, ".shiny-bridge", "feedback.jsonl"),
         JSON.stringify({
           id: "fb_mcp_002",
           timestamp: "2026-12-11T20:41:00Z",
@@ -292,17 +292,17 @@ async function main() {
       const resps = await runMcpSession([
         { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {} } },
         { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} },
-        { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "rdash_profile_data", arguments: { source: "mtcars", format: "json" } } },
-        { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "rdash_list_feedback", arguments: { app_dir: dashDir } } },
+        { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "shiny_bridge_profile_data", arguments: { source: "mtcars", format: "json" } } },
+        { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "shiny_bridge_list_feedback", arguments: { app_dir: dashDir } } },
         {
           jsonrpc: "2.0",
           id: 5,
           method: "tools/call",
-          params: { name: "rdash_resolve_feedback", arguments: { app_dir: dashDir, id: "fb_mcp_002", note: "Sorted bars" } }
+          params: { name: "shiny_bridge_resolve_feedback", arguments: { app_dir: dashDir, id: "fb_mcp_002", note: "Sorted bars" } }
         }
       ]);
 
-      assert.equal(resps[0].result.serverInfo.name, "r-dash");
+      assert.equal(resps[0].result.serverInfo.name, "shiny-bridge");
       assert.equal(resps[1].result.tools.length, 8);
       const profOut = JSON.parse(resps[2].result.content[0].text);
       assert.equal(profOut.row_count, 32);
@@ -328,7 +328,7 @@ async function main() {
     await test("PreInvocation hook injects new UI feedback/selections once and stays idempotent", async () => {
       const hookArtDir = path.join(tmpRoot, "artifacts");
       fs.appendFileSync(
-        path.join(dashDir, ".rdash", "feedback.jsonl"),
+        path.join(dashDir, ".shiny-bridge", "feedback.jsonl"),
         JSON.stringify({
           id: "fb_hook_003",
           timestamp: "2026-12-11T20:42:00Z",
@@ -376,14 +376,14 @@ async function main() {
           const page = await httpGetText(`http://127.0.0.1:${port}/`);
           assert.equal(page.statusCode, 200);
           assert.match(page.body, /Motor Trend Test/);
-          assert.match(page.body, /rdash-bridge\.js/);
-          assert.match(page.body, /rdash-hud-root/);
-          assert.match(page.body, /data-rdash-id="primary_scatter"/);
+          assert.match(page.body, /shiny-bridge\.js/);
+          assert.match(page.body, /shiny-bridge-hud-root/);
+          assert.match(page.body, /data-shiny-bridge-id="primary_scatter"/);
 
           // Verify static asset is served
-          const jsRes = await httpGetText(`http://127.0.0.1:${port}/rdash-bridge.js`);
+          const jsRes = await httpGetText(`http://127.0.0.1:${port}/shiny-bridge.js`);
           assert.equal(jsRes.statusCode, 200);
-          assert.match(jsRes.body, /rdash_submit_feedback/);
+          assert.match(jsRes.body, /shiny_bridge_submit_feedback/);
 
           const stRes = runCli(["status", dashDir, "--json"]);
           assert.equal(JSON.parse(stRes.stdout).running, true);
@@ -394,7 +394,7 @@ async function main() {
         }
       });
     } else {
-      console.log("  [SKIP] Live Shiny server smoke test (run `./bin/rdash bootstrap` to install core R packages first)");
+      console.log("  [SKIP] Live Shiny server smoke test (run `./bin/shiny-bridge bootstrap` to install core R packages first)");
     }
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });

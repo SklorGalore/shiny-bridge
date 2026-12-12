@@ -1,16 +1,16 @@
-# `.rdash/` Workspace Protocol Specification
+# `.shiny-bridge/` Workspace Protocol Specification
 
-Every `r-dash` dashboard stores agent-readable runtime artifacts inside `<app_dir>/.rdash/`. This filesystem protocol is completely agent-agnostic — any coding agent, CLI script, or MCP server can read and update it.
+Every `shiny-bridge` dashboard stores agent-readable runtime artifacts inside `<app_dir>/.shiny-bridge/`. This filesystem protocol is completely agent-agnostic — any coding agent, CLI script, or MCP server can read and update it.
 
 ## Files
 
 | File | Writer | Purpose |
 | :--- | :--- | :--- |
-| `.rdash/server.json` | `r/serve_app.R` | Active Shiny server `pid`, `host`, `port`, `url`, `started_at`, `autoreload`. Removed on clean exit. |
-| `.rdash/server.log` | `rdash serve --bg` | Combined stdout/stderr from the running Shiny process. |
-| `.rdash/state.json` | `R/_rdash_bridge.R` | Atomically updated live browser snapshot (debounced 350ms): active sidebar inputs, brushed `plotly` points, selected `reactable` rows, and caught card render errors. |
-| `.rdash/feedback.jsonl` | Browser HUD (`append`) & Agent (`resolve`) | Append-only JSON Lines queue of user comments on cards, pinned data selections, and flagged errors. |
-| `.rdash/profiles/*.json` | `r/profile_data.R` | Full statistical profiles and recommended dashboard blueprints for datasets. |
+| `.shiny-bridge/server.json` | `r/serve_app.R` | Active Shiny server `pid`, `host`, `port`, `url`, `started_at`, `autoreload`. Removed on clean exit. |
+| `.shiny-bridge/server.log` | `shiny-bridge serve --bg` | Combined stdout/stderr from the running Shiny process. |
+| `.shiny-bridge/state.json` | `R/_shiny_bridge.R` | Atomically updated live browser snapshot (debounced 350ms): active sidebar inputs, brushed `plotly` points, selected `reactable` rows, and caught card render errors. |
+| `.shiny-bridge/feedback.jsonl` | Browser HUD (`append`) & Agent (`resolve`) | Append-only JSON Lines queue of user comments on cards, pinned data selections, and flagged errors. |
+| `.shiny-bridge/profiles/*.json` | `r/profile_data.R` | Full statistical profiles and recommended dashboard blueprints for datasets. |
 
 ## `state.json` Schema
 

@@ -1,5 +1,5 @@
 {
-  "rdash-live-bridge": {
+  "shiny-bridge-live": {
     "PreInvocation": [
       {
         "type": "command",

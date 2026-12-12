@@ -1,17 +1,17 @@
-# Dataset loading and reactive filtering pipeline for r-dash
+# Dataset loading and reactive filtering pipeline for shiny-bridge
 # Edit `load_raw_data()` to load your CSV, Parquet, RDS, SQLite, or DuckDB dataset.
 
 load_raw_data <- function() {
-  # __RDASH_DATA_LOADER__
+  # __SHINY_BRIDGE_DATA_LOADER__
   d <- as.data.frame(datasets::mtcars)
   if (!identical(rownames(d), as.character(seq_len(nrow(d))))) {
     d <- cbind(record_name = rownames(d), d, stringsAsFactors = FALSE)
   }
-  rdash_with_row_keys(d)
+  shiny_bridge_with_row_keys(d)
 }
 
-rdash_infer_columns <- function(df) {
-  cols <- setdiff(names(df), ".rdash_row_id")
+shiny_bridge_infer_columns <- function(df) {
+  cols <- setdiff(names(df), ".shiny_bridge_row_id")
   is_num <- vapply(cols, function(c) is.numeric(df[[c]]), logical(1))
   n_uniq <- vapply(cols, function(c) length(unique(df[[c]][!is.na(df[[c]])])), integer(1))
 

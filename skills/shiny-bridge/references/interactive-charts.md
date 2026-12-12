@@ -2,7 +2,7 @@
 
 ## 1. Native `plotly::plot_ly()` with Brushing
 
-Always pass `key = ~.rdash_row_id`, a unique `source` matching the `plotlyOutput` ID, `dragmode = "select"` (or `"lasso"`), and `event_register("plotly_selected")`:
+Always pass `key = ~.shiny_bridge_row_id`, a unique `source` matching the `plotlyOutput` ID, `dragmode = "select"` (or `"lasso"`), and `event_register("plotly_selected")`:
 
 ```r
 p <- plotly::plot_ly(
@@ -10,7 +10,7 @@ p <- plotly::plot_ly(
   x = ~wt,
   y = ~mpg,
   color = ~factor(cyl),
-  key = ~.rdash_row_id,
+  key = ~.shiny_bridge_row_id,
   source = "scatter_plot",
   type = "scatter",
   mode = "markers"
@@ -27,11 +27,11 @@ bridge$register_plotly("scatter_plot", filtered_data, source_id = "scatter_plot"
 
 ## 2. Converting `ggplot2` via `plotly::ggplotly()`
 
-To preserve exact row mapping with `ggplot2`, map `key = .rdash_row_id` inside `aes()` (suppressing the harmless unknown aesthetic warning) and set `source`:
+To preserve exact row mapping with `ggplot2`, map `key = .shiny_bridge_row_id` inside `aes()` (suppressing the harmless unknown aesthetic warning) and set `source`:
 
 ```r
 g <- suppressWarnings(
-  ggplot2::ggplot(df, ggplot2::aes(x = wt, y = mpg, color = factor(cyl), key = .rdash_row_id)) +
+  ggplot2::ggplot(df, ggplot2::aes(x = wt, y = mpg, color = factor(cyl), key = .shiny_bridge_row_id)) +
     ggplot2::geom_point(size = 2.6, alpha = 0.85) +
     ggplot2::theme_minimal(base_size = 13)
 )
@@ -48,10 +48,10 @@ Enable multi-row selection in `reactable::reactable()` and register with the bri
 
 ```r
 output$detail_table <- reactable::renderReactable({
-  rdash_safe_reactable(bridge, "detail_table", {
+  shiny_bridge_safe_reactable(bridge, "detail_table", {
     df <- filtered_data()
     reactable::reactable(
-      df[, setdiff(names(df), ".rdash_row_id"), drop = FALSE],
+      df[, setdiff(names(df), ".shiny_bridge_row_id"), drop = FALSE],
       searchable = TRUE,
       filterable = TRUE,
       selection = "multiple",
@@ -63,4 +63,4 @@ output$detail_table <- reactable::renderReactable({
 bridge$register_reactable("detail_table", filtered_data)
 ```
 
-Whenever the user brushes chart points or checks table rows, `.rdash/state.json` automatically receives `row_count`, `keys`, and `sample_rows` (up to 40 rows), and the browser HUD displays a **Pin Selection (N)** button.
+Whenever the user brushes chart points or checks table rows, `.shiny-bridge/state.json` automatically receives `row_count`, `keys`, and `sample_rows` (up to 40 rows), and the browser HUD displays a **Pin Selection (N)** button.
