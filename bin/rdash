@@ -1,0 +1,285 @@
+#!/usr/bin/env node
+
+import path from "node:path";
+import { spawn } from "node:child_process";
+import {
+  getRepoRoot,
+  runDoctor,
+  profileData,
+  initDashboard,
+  validateDashboard,
+  serveDashboard,
+  getServerStatus,
+  stopDashboard,
+  getLiveState,
+  listFeedback,
+  resolveFeedback,
+  clearFeedback,
+  installIntegrations
+} from "../lib/rdash-core.mjs";
+
+function parseArgs(argv) {
+  const positional = [];
+  const flags = {};
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
+    if (token.startsWith("--")) {
+      const eqIdx = token.indexOf("=");
+      if (eqIdx !== -1) {
+        flags[token.slice(2, eqIdx)] = token.slice(eqIdx + 1);
+      } else {
+        const key = token.slice(2);
+        const next = argv[i + 1];
+        if (next && !next.startsWith("--")) {
+          flags[key] = next;
+          i++;
+        } else {
+          flags[key] = true;
+        }
+      }
+    } else {
+      positional.push(token);
+    }
+  }
+  return { positional, flags };
+}
+
+function printHelp() {
+  console.log(`r-dash — Interactive R Shiny + bslib Dashboard Toolkit for Human + Agent Collaboration
+
+Usage:
+  rdash doctor [--json]                                  Check R installation & dashboard packages
+  rdash bootstrap [--optional] [--json]                  Install required R packages into R_LIBS_USER
+  rdash profile <source> [--dir <app>] [--format md|json] Profile CSV/TSV/RDS/Parquet/SQLite/R dataset
+  rdash init <dir> [--title <t>] [--data <src>] [--force] Scaffold a hot-reloading Shiny + bslib dashboard
+  rdash validate [dir] [--json]                          Syntax & shinyAppDir dry-load validation
+  rdash serve [dir] [--port 4321] [--bg] [--open]        Start live hot-reloading Shiny server
+  rdash status [dir] [--json]                            Check running server status & URL
+  rdash stop [dir] [--json]                              Stop background Shiny server
+  rdash state [dir] [--json]                             Read live browser filters, brushed points & errors
+  rdash feedback list [dir] [--status pending|all]       List user UI annotations & pinned selections
+  rdash feedback resolve [dir] (--id <id> | --all) [--note <msg>]
+  rdash feedback clear [dir]                             Clear feedback queue
+  rdash install [--target all|antigravity|claude|cursor|codex|bin] [--dry-run]
+  rdash mcp                                              Start Stdio MCP server (for MCP hosts)
+`);
+}
+
+function out(data, asJson) {
+  if (asJson) {
+    console.log(JSON.stringify(data, null, 2));
+  } else if (typeof data === "string") {
+    console.log(data);
+  } else {
+    console.log(JSON.stringify(data, null, 2));
+  }
+}
+
+async function main() {
+  const { positional, flags } = parseArgs(process.argv.slice(2));
+  const cmd = positional[0];
+  const asJson = Boolean(flags.json);
+
+  if (!cmd || cmd === "help" || flags.help) {
+    printHelp();
+    process.exit(0);
+  }
+
+  try {
+    switch (cmd) {
+      case "doctor": {
+        const report = runDoctor({ install: false });
+        if (asJson) {
+          out(report, true);
+        } else {
+          console.log(`R Version : ${report.r_version}`);
+          console.log(`User Lib  : ${report.user_lib} (${report.user_lib_exists ? "exists" : "will be created on bootstrap"})`);
+          console.log(`Status    : ${report.ready ? "READY" : "MISSING CORE PACKAGES"}`);
+          if (report.missing_core.length > 0) {
+            console.log(`Missing   : ${report.missing_core.join(", ")}`);
+            console.log("Run `rdash bootstrap` to install them into your user R library.");
+          }
+        }
+        process.exit(report.ready ? 0 : 0);
+        break;
+      }
+
+      case "bootstrap": {
+        const report = runDoctor({ install: true, optional: Boolean(flags.optional), repos: flags.repos || null });
+        if (asJson) {
+          out(report, true);
+        } else {
+          console.log(`Bootstrap complete. Ready: ${report.ready}`);
+          if (report.missing_core.length > 0) {
+            console.error(`Still missing: ${report.missing_core.join(", ")}`);
+          }
+        }
+        process.exit(report.ready ? 0 : 1);
+        break;
+      }
+
+      case "profile": {
+        const source = positional[1] || flags.source;
+        const format = asJson ? "json" : (flags.format || "md");
+        const res = profileData({
+          source,
+          appDir: flags.dir || null,
+          format,
+          table: flags.table || null
+        });
+        if (format === "json") {
+          out(res.profile, true);
+        } else {
+          console.log(res.markdown);
+        }
+        break;
+      }
+
+      case "init": {
+        const appDir = positional[1] || flags.dir;
+        const res = initDashboard({
+          appDir,
+          title: flags.title || null,
+          data: flags.data || null,
+          force: Boolean(flags.force)
+        });
+        if (asJson) {
+          out(res, true);
+        } else {
+          console.log(`Initialized r-dash dashboard at: ${res.app_dir}`);
+          console.log(`Title : ${res.title}`);
+          console.log(`Data  : ${res.data_source}`);
+          if (res.profile_saved_to) {
+            console.log(`Profile saved to: ${res.profile_saved_to}`);
+          }
+          console.log(`\nNext steps:\n  rdash validate "${res.app_dir}"\n  rdash serve "${res.app_dir}" --bg`);
+        }
+        break;
+      }
+
+      case "validate": {
+        const appDir = positional[1] || flags.dir || process.cwd();
+        const res = validateDashboard({ appDir });
+        if (asJson) {
+          out(res, true);
+        } else if (res.valid) {
+          console.log(`[OK] Validated ${res.checked_files.length} R file(s) in ${res.app_dir}${res.shiny_load_checked ? " (syntax + shinyAppDir OK)" : " (syntax OK)"}`);
+        } else {
+          console.error(`[FAIL] Validation failed in ${res.app_dir}:`);
+          for (const e of res.errors || []) {
+            console.error(`  - [${e.stage}] ${e.file}: ${e.message}`);
+          }
+        }
+        process.exit(res.valid ? 0 : 1);
+        break;
+      }
+
+      case "serve": {
+        const appDir = positional[1] || flags.dir || process.cwd();
+        const port = flags.port ? Number(flags.port) : 4321;
+        const host = flags.host || "127.0.0.1";
+        const bg = Boolean(flags.bg);
+        const open = Boolean(flags.open);
+        const res = await serveDashboard({ appDir, port, host, bg, open });
+        if (bg) {
+          if (asJson) {
+            out(res, true);
+          } else if (res.running && (res.ready || res.already_running)) {
+            console.log(`[r-dash] Running at ${res.url} (PID ${res.pid}, autoreload active)`);
+            console.log(`Logs: ${res.log_path}`);
+          } else {
+            console.error(`[r-dash] Server failed to become ready at ${res.url}.`);
+            if (res.log_tail) console.error(res.log_tail);
+            process.exit(1);
+          }
+        }
+        break;
+      }
+
+      case "status": {
+        const appDir = positional[1] || flags.dir || process.cwd();
+        const st = getServerStatus({ appDir });
+        out(st, asJson);
+        break;
+      }
+
+      case "stop": {
+        const appDir = positional[1] || flags.dir || process.cwd();
+        const res = stopDashboard({ appDir });
+        out(res, asJson);
+        break;
+      }
+
+      case "state": {
+        const appDir = positional[1] || flags.dir || process.cwd();
+        const st = getLiveState({ appDir });
+        out(st, asJson);
+        break;
+      }
+
+      case "feedback": {
+        const sub = positional[1] || "list";
+        const appDir = positional[2] || flags.dir || process.cwd();
+        if (sub === "list") {
+          const res = listFeedback({ appDir, status: flags.status || "pending" });
+          if (asJson) {
+            out(res, true);
+          } else if (res.items.length === 0) {
+            console.log(`No ${res.filter_status} feedback items in ${res.app_dir}.`);
+          } else {
+            for (const item of res.items) {
+              const target = item.card_id ? `card=${item.card_id}` : item.type;
+              const selCount = Object.values(item.selections || {}).reduce((acc, s) => acc + Number(s.row_count || 0), 0);
+              console.log(`[${item.id}] (${item.status}) ${target}${selCount ? ` [${selCount} selected rows]` : ""}`);
+              console.log(`  "${item.message}"`);
+            }
+          }
+        } else if (sub === "resolve") {
+          const res = resolveFeedback({
+            appDir,
+            id: flags.id || null,
+            all: Boolean(flags.all),
+            note: flags.note || ""
+          });
+          out(res, asJson);
+        } else if (sub === "clear") {
+          const res = clearFeedback({ appDir });
+          out(res, asJson);
+        } else {
+          throw new Error(`Unknown feedback subcommand '${sub}'. Use list, resolve, or clear.`);
+        }
+        break;
+      }
+
+      case "install": {
+        const res = installIntegrations({
+          target: flags.target || "all",
+          dryRun: Boolean(flags["dry-run"])
+        });
+        out(res, asJson);
+        break;
+      }
+
+      case "mcp": {
+        const serverPath = path.join(getRepoRoot(), "mcp", "rdash-mcp-server.mjs");
+        const child = spawn(process.execPath, [serverPath], { stdio: "inherit" });
+        child.on("exit", (code) => process.exit(code ?? 0));
+        break;
+      }
+
+      default:
+        console.error(`Unknown command: ${cmd}`);
+        printHelp();
+        process.exit(1);
+    }
+  } catch (err) {
+    if (asJson) {
+      console.log(JSON.stringify({ error: err.message }, null, 2));
+    } else {
+      console.error(`Error: ${err.message}`);
+    }
+    process.exit(1);
+  }
+}
+
+main();

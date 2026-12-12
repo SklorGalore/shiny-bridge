@@ -1,0 +1,11 @@
+{
+  "rdash-live-bridge": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/pre_invocation.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

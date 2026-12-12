@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "r-dash": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "exec node \"${PLUGIN_ROOT:-.}/mcp/rdash-mcp-server.mjs\""
+      ]
+    }
+  }
+}

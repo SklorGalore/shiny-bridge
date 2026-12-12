@@ -1,0 +1,7 @@
+.DS_Store
+demo-dash/
+*.log
+.rdash/server.json
+.rdash/server.log
+.rdash/state.json
+.rdash/*.tmp.*
