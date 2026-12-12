@@ -6,16 +6,23 @@ Build and iterate on **R Shiny + `bslib` + `plotly` / `ggplot2` / `reactable`** 
 
 ## 1-Step Install (No Manual Config Needed)
 
-> **Requirements:** [R](https://cran.r-project.org) and [Node.js](https://nodejs.org) installed on your Mac or Linux machine.
+> **Requirements:** [R](https://cran.r-project.org) and [Node.js](https://nodejs.org) installed on your Mac, Windows, or Linux machine.
 
-### Option A — Paste one line into Terminal
+### Option A — Paste one line into your terminal
+
+**macOS / Linux (Terminal):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/SklorGalore/shiny-bridge/main/install.sh | bash
 ```
 
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/SklorGalore/shiny-bridge/main/install.ps1 | iex
+```
+
 ### Option B — Don't want to use Terminal? Just ask your AI assistant
 Paste this directly into **Antigravity**, **Claude Code**, or **Codex**:
-> *"Install `https://github.com/SklorGalore/shiny-bridge` for me by running its one-line installer (`curl -fsSL https://raw.githubusercontent.com/SklorGalore/shiny-bridge/main/install.sh | bash`), then build an interactive demo dashboard for `mtcars`."*
+> *"Install `https://github.com/SklorGalore/shiny-bridge` for me by running its one-line installer (`install.sh` on macOS/Linux or `install.ps1` on Windows), then build an interactive demo dashboard for `mtcars`."*
 
 ### What the installer does automatically
 1. Downloads `shiny-bridge` into `~/.shiny-bridge-kit`

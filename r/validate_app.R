@@ -15,7 +15,7 @@ as_json <- isTRUE(opts$json) || identical(opts$json, "true")
 if (!dir.exists(app_dir)) {
   stop(sprintf("Dashboard directory does not exist: %s", app_dir))
 }
-app_dir <- normalizePath(app_dir)
+app_dir <- normalizePath(app_dir, winslash = "/")
 
 app_file <- file.path(app_dir, "app.R")
 r_subdir <- file.path(app_dir, "R")
@@ -31,7 +31,7 @@ if (file.exists(app_file)) {
 
 parse_errors <- list()
 for (f in all_files) {
-  rel <- sub(paste0("^", gsub("([.|()\\^{}+$*?]|\\[|\\])", "\\\\\\1", app_dir), "/?"), "", f)
+  rel <- sub(paste0("^", gsub("([.|()\\^{}+$*?]|\\[|\\])", "\\\\\\1", app_dir), "/?"), "", normalizePath(f, winslash = "/"))
   tryCatch({
     parse(file = f)
   }, error = function(e) {
@@ -81,7 +81,7 @@ valid <- (length(parse_errors) == 0L && length(load_errors) == 0L && length(all_
 result <- list(
   valid = valid,
   app_dir = app_dir,
-  checked_files = I(sub(paste0("^", app_dir, "/?"), "", all_files)),
+  checked_files = I(sub(paste0("^", gsub("([.|()\\^{}+$*?]|\\[|\\])", "\\\\\\1", app_dir), "/?"), "", normalizePath(all_files, winslash = "/"))),
   shiny_load_checked = load_checked,
   shiny_installed = shiny_installed,
   errors = c(parse_errors, load_errors)

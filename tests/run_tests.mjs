@@ -364,9 +364,14 @@ async function main() {
     });
 
     // 6b. One-line installer & guided setup verification (isolated fake HOME)
-    await test("install.sh passes bash syntax check and guided setup auto-configures Antigravity, Claude, Codex & Cursor", async () => {
+    await test("install.sh and install.ps1 are valid and guided setup auto-configures Antigravity, Claude, Codex & Cursor", async () => {
       const shCheck = spawnSync("bash", ["-n", path.join(REPO_ROOT, "install.sh")], { encoding: "utf8" });
       assert.equal(shCheck.status, 0, shCheck.stderr);
+
+      const ps1Content = fs.readFileSync(path.join(REPO_ROOT, "install.ps1"), "utf8");
+      assert.match(ps1Content, /Find-Rscript/);
+      assert.match(ps1Content, /bin\\shiny-bridge/);
+      assert.match(ps1Content, /SetEnvironmentVariable\("Path"/);
 
       const fakeHome = path.join(tmpRoot, "fake-home");
       fs.mkdirSync(path.join(fakeHome, ".gemini"), { recursive: true });

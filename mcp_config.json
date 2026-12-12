@@ -1,10 +1,10 @@
 {
   "mcpServers": {
     "shiny-bridge": {
-      "command": "sh",
+      "command": "node",
       "args": [
-        "-c",
-        "exec node \"${PLUGIN_ROOT:-.}/mcp/shiny-bridge-mcp-server.mjs\""
+        "-e",
+        "import(require('url').pathToFileURL(require('path').join(process.env.PLUGIN_ROOT || process.cwd(), 'mcp', 'shiny-bridge-mcp-server.mjs')).href)"
       ]
     }
   }

@@ -4,7 +4,14 @@ shiny_bridge_user_lib <- function() {
   ul <- Sys.getenv("R_LIBS_USER", unset = "")
   if (!nzchar(ul)) {
     ver <- paste0(R.version$major, ".", strsplit(R.version$minor, "\\.")[[1]][1])
-    ul <- file.path("~", "Library", "R", R.version$arch, ver, "library")
+    if (.Platform$OS.type == "windows") {
+      local_app <- Sys.getenv("LOCALAPPDATA", unset = path.expand("~"))
+      ul <- file.path(local_app, "R", "win-library", ver)
+    } else if (identical(Sys.info()[["sysname"]], "Darwin")) {
+      ul <- file.path("~", "Library", "R", R.version$arch, ver, "library")
+    } else {
+      ul <- file.path("~", "R", paste0(R.version$platform, "-library"), ver)
+    }
   }
   # Split on platform path separator in case multiple paths are configured
   sep <- if (.Platform$OS.type == "windows") ";" else ":"
