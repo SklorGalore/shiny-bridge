@@ -15,7 +15,8 @@ import {
   listFeedback,
   resolveFeedback,
   clearFeedback,
-  installIntegrations
+  installIntegrations,
+  runGuidedSetup
 } from "../lib/shiny-bridge-core.mjs";
 
 function parseArgs(argv) {
@@ -48,7 +49,8 @@ function printHelp() {
   console.log(`shiny-bridge — Interactive R Shiny + bslib Dashboard Toolkit for Human + Agent Collaboration
 
 Usage:
-  shiny-bridge doctor [--json]                                  Check R installation & dashboard packages
+  shiny-bridge setup [--dry-run] [--skip-r] [--fix-path] One-step guided setup (R pkgs + auto-connect AI agents)
+  shiny-bridge doctor [--json]                           Check R installation & dashboard packages
   shiny-bridge bootstrap [--optional] [--json]                  Install required R packages into R_LIBS_USER
   shiny-bridge profile <source> [--dir <app>] [--format md|json] Profile CSV/TSV/RDS/Parquet/SQLite/R dataset
   shiny-bridge init <dir> [--title <t>] [--data <src>] [--force] Scaffold a hot-reloading Shiny + bslib dashboard
@@ -247,6 +249,41 @@ async function main() {
           out(res, asJson);
         } else {
           throw new Error(`Unknown feedback subcommand '${sub}'. Use list, resolve, or clear.`);
+        }
+        break;
+      }
+
+      case "setup": {
+        const res = runGuidedSetup({
+          dryRun: Boolean(flags["dry-run"]),
+          skipR: Boolean(flags["skip-r"]),
+          fixPath: Boolean(flags["fix-path"])
+        });
+        if (asJson) {
+          out(res, true);
+        } else {
+          if (res.dry_run) console.log("(Dry run — no files were changed)\n");
+          if (res.r_packages && !res.r_packages.skipped) {
+            if (res.r_packages.ready) {
+              console.log("  ✅ R dashboard packages are ready.");
+            } else {
+              console.log(`  ⚠️  Missing R packages: ${(res.r_packages.missing_core || []).join(", ")}`);
+            }
+          }
+          console.log(`  ✅ CLI linked: ${res.cli.dest}`);
+          if (res.path_update && res.path_update.action === "added_path_to_rc") {
+            console.log(`  ✅ Added ~/.local/bin to ${res.path_update.rc_file}`);
+          }
+          if (res.agents_configured.length > 0) {
+            for (const a of res.agents_configured) {
+              console.log(`  ✅ Connected ${a.agent}: ${a.details}`);
+            }
+          } else {
+            console.log("  ℹ️  No Antigravity, Claude Code, Codex, or Cursor config folders detected yet.");
+            console.log("     You can still run `shiny-bridge` from the terminal or re-run `shiny-bridge setup` later.");
+          }
+          console.log("\n🎉 All set! Open (or restart) your AI assistant and say:");
+          console.log('   "Build me an interactive dashboard for mtcars" (or your own CSV file!)\n');
         }
         break;
       }

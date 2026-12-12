@@ -7,6 +7,7 @@ import os from "node:os";
 import http from "node:http";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { runGuidedSetup } from "../lib/shiny-bridge-core.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -360,6 +361,40 @@ async function main() {
       // invocationNum > 0 must always return {}
       const midTurn = runHook({ ...basePayload, invocationNum: 1 });
       assert.deepEqual(midTurn, {});
+    });
+
+    // 6b. One-line installer & guided setup verification (isolated fake HOME)
+    await test("install.sh passes bash syntax check and guided setup auto-configures Antigravity, Claude, Codex & Cursor", async () => {
+      const shCheck = spawnSync("bash", ["-n", path.join(REPO_ROOT, "install.sh")], { encoding: "utf8" });
+      assert.equal(shCheck.status, 0, shCheck.stderr);
+
+      const fakeHome = path.join(tmpRoot, "fake-home");
+      fs.mkdirSync(path.join(fakeHome, ".gemini"), { recursive: true });
+      fs.mkdirSync(path.join(fakeHome, ".claude"), { recursive: true });
+      fs.mkdirSync(path.join(fakeHome, ".codex"), { recursive: true });
+      fs.mkdirSync(path.join(fakeHome, ".cursor"), { recursive: true });
+      fs.writeFileSync(path.join(fakeHome, ".claude.json"), JSON.stringify({ existingKey: true }), "utf8");
+      fs.writeFileSync(path.join(fakeHome, ".codex", "config.toml"), 'model = "o3"\n', "utf8");
+
+      const first = runGuidedSetup({ skipR: true, homeDir: fakeHome });
+      assert.deepEqual(first.agents_detected.sort(), ["antigravity", "claude", "codex", "cursor"]);
+      assert.ok(fs.lstatSync(path.join(fakeHome, ".local", "bin", "shiny-bridge")).isSymbolicLink());
+      assert.ok(fs.lstatSync(path.join(fakeHome, ".gemini", "config", "plugins", "shiny-bridge")).isSymbolicLink());
+      assert.ok(fs.lstatSync(path.join(fakeHome, ".claude", "skills", "shiny-bridge")).isSymbolicLink());
+      assert.ok(fs.lstatSync(path.join(fakeHome, ".codex", "skills", "shiny-bridge")).isSymbolicLink());
+
+      const claudeCfg = JSON.parse(fs.readFileSync(path.join(fakeHome, ".claude.json"), "utf8"));
+      assert.equal(claudeCfg.existingKey, true, "Must preserve unrelated keys in .claude.json");
+      assert.ok(claudeCfg.mcpServers["shiny-bridge"].args[0].endsWith("shiny-bridge-mcp-server.mjs"));
+
+      const codexToml = fs.readFileSync(path.join(fakeHome, ".codex", "config.toml"), "utf8");
+      assert.match(codexToml, /model = "o3"/);
+      assert.match(codexToml, /\[mcp_servers\.shiny-bridge\]/);
+
+      // Second run must remain idempotent (no duplicate Codex TOML block)
+      runGuidedSetup({ skipR: true, homeDir: fakeHome });
+      const codexToml2 = fs.readFileSync(path.join(fakeHome, ".codex", "config.toml"), "utf8");
+      assert.equal((codexToml2.match(/\[mcp_servers\.shiny-bridge\]/g) || []).length, 1);
     });
 
     // 7. Live Shiny Server Smoke Test (runs when core CRAN packages are installed)
