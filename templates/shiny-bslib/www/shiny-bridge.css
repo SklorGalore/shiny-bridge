@@ -1,5 +1,10 @@
 /* shiny-bridge Browser Collaboration HUD Styles */
 
+.bslib-sidebar-layout > .main,
+main.bslib-gap-spacing {
+  padding-bottom: 76px !important;
+}
+
 .shiny-bridge-hud-root {
   position: fixed;
   right: 18px;

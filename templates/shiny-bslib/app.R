@@ -12,6 +12,7 @@ APP_TITLE <- "__SHINY_BRIDGE_APP_TITLE__"
 
 ui <- bslib::page_sidebar(
   title = APP_TITLE,
+  fillable = FALSE,
   theme = bslib::bs_theme(version = 5, preset = "shiny", primary = "#2563eb"),
   sidebar = bslib::sidebar(
     title = "Explore & Filter",
@@ -133,16 +134,24 @@ server <- function(input, output, session) {
     shiny_bridge_safe_reactable(bridge, "detail_table", {
       df <- filtered_data()
       show_df <- df[, setdiff(names(df), ".shiny_bridge_row_id"), drop = FALSE]
+      char_cols <- names(show_df)[vapply(show_df, function(x) is.character(x) || is.factor(x), logical(1))]
+      col_defs <- stats::setNames(
+        lapply(char_cols, function(cn) reactable::colDef(minWidth = 150)),
+        char_cols
+      )
       reactable::reactable(
         show_df,
+        rownames = FALSE,
         searchable = TRUE,
         filterable = TRUE,
         striped = TRUE,
         highlight = TRUE,
         compact = TRUE,
+        defaultColDef = reactable::colDef(minWidth = 78),
+        columns = col_defs,
         selection = "multiple",
         onClick = "select",
-        defaultPageSize = 8
+        defaultPageSize = 5
       )
     })
   })
